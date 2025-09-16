@@ -21,8 +21,8 @@ export class RemoveChipUseCase {
     const { chipId, existingChips } = input;
 
     // Find the chip to remove
-    const chipIndex = existingChips.findIndex(chip => chip.id === chipId);
-    
+    const chipIndex = existingChips.findIndex((chip) => chip.id === chipId);
+
     if (chipIndex === -1) {
       return {
         success: false,
@@ -33,7 +33,7 @@ export class RemoveChipUseCase {
 
     // Remove the chip and return updated array
     const removedChip = existingChips[chipIndex];
-    const updatedChips = existingChips.filter(chip => chip.id !== chipId);
+    const updatedChips = existingChips.filter((chip) => chip.id !== chipId);
 
     return {
       success: true,

@@ -14,10 +14,14 @@ export const requiredValidation: ValidationRule = {
 /**
  * Minimum length validation factory
  */
-export const createMinLengthValidation = (minLength: number): ValidationRule => ({
+export const createMinLengthValidation = (
+  minLength: number
+): ValidationRule => ({
   name: `min-length-${minLength}`,
   validate: (value: string): boolean | string => {
-    return value.length >= minLength || `Must be at least ${minLength} characters`;
+    return (
+      value.length >= minLength || `Must be at least ${minLength} characters`
+    );
   },
   message: `Minimum ${minLength} characters required`,
 });
@@ -25,10 +29,15 @@ export const createMinLengthValidation = (minLength: number): ValidationRule => 
 /**
  * Maximum length validation factory
  */
-export const createMaxLengthValidation = (maxLength: number): ValidationRule => ({
+export const createMaxLengthValidation = (
+  maxLength: number
+): ValidationRule => ({
   name: `max-length-${maxLength}`,
   validate: (value: string): boolean | string => {
-    return value.length <= maxLength || `Must be no more than ${maxLength} characters`;
+    return (
+      value.length <= maxLength ||
+      `Must be no more than ${maxLength} characters`
+    );
   },
   message: `Maximum ${maxLength} characters allowed`,
 });

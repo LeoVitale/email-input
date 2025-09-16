@@ -21,7 +21,13 @@ export interface AddChipOutput {
 
 export class AddChipUseCase {
   execute(input: AddChipInput): AddChipOutput {
-    const { value, existingChips, maxChips, allowDuplicates = true, validationRules = [] } = input;
+    const {
+      value,
+      existingChips,
+      maxChips,
+      allowDuplicates = true,
+      validationRules = [],
+    } = input;
 
     // Validate input value is not empty
     const trimmedValue = value.trim();
@@ -41,7 +47,10 @@ export class AddChipUseCase {
     }
 
     // Check for duplicates if not allowed
-    if (!allowDuplicates && existingChips.some(chip => chip.value === trimmedValue)) {
+    if (
+      !allowDuplicates &&
+      existingChips.some((chip) => chip.value === trimmedValue)
+    ) {
       return {
         success: false,
         error: 'Duplicate values are not allowed',
