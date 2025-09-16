@@ -3,5 +3,8 @@ import type { ValidationRule } from '../entities/ValidationRule';
 
 export interface IValidationRepository {
   getValidationRules(): Promise<ValidationRule[]>;
-  validateValue(value: string, rules: ValidationRule[]): Promise<boolean | string>;
+  validateValue(
+    value: string,
+    rules: ValidationRule[]
+  ): Promise<boolean | string>;
 }

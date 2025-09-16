@@ -27,7 +27,9 @@ export const ChipsInputDemo: React.FC = () => {
             id: Date.now().toString(),
             value: inputValue.trim(),
             isValid: inputValue.includes('@'),
-            errorMessage: !inputValue.includes('@') ? 'Invalid email format' : undefined,
+            errorMessage: !inputValue.includes('@')
+              ? 'Invalid email format'
+              : undefined,
           };
           setChips([...chips, newChip]);
           setInputValue('');
@@ -49,8 +51,8 @@ export const ChipsInputDemo: React.FC = () => {
   );
 
   const removeChip = (id: string) => {
-    const chipToRemove = chips.find(chip => chip.id === id);
-    setChips(chips.filter(chip => chip.id !== id));
+    const chipToRemove = chips.find((chip) => chip.id === id);
+    setChips(chips.filter((chip) => chip.id !== id));
     if (chipToRemove) {
       announce(`Removed chip: ${chipToRemove.value}`);
     }
@@ -61,12 +63,18 @@ export const ChipsInputDemo: React.FC = () => {
       <h1 style={{ color: '#333', marginBottom: '20px' }}>
         🎯 ChipsInput Demo - React Aria Integration
       </h1>
-      
+
       <div style={{ marginBottom: '20px' }}>
-        <label {...labelProps} style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>
+        <label
+          {...labelProps}
+          style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}
+        >
           {labelProps.children}
         </label>
-        <div {...descriptionProps} style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>
+        <div
+          {...descriptionProps}
+          style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}
+        >
           Type email addresses and press Enter to create chips
         </div>
         <input
@@ -83,14 +91,28 @@ export const ChipsInputDemo: React.FC = () => {
           }}
         />
         {isInvalid && (
-          <div {...errorMessageProps} style={{ color: '#e74c3c', fontSize: '14px', marginTop: '4px' }}>
+          <div
+            {...errorMessageProps}
+            style={{ color: '#e74c3c', fontSize: '14px', marginTop: '4px' }}
+          >
             Please enter a valid email address
           </div>
         )}
       </div>
 
       <div style={{ marginBottom: '20px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '40px', padding: '8px', border: '1px solid #ddd', borderRadius: '4px', backgroundColor: '#f9f9f9' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '8px',
+            minHeight: '40px',
+            padding: '8px',
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            backgroundColor: '#f9f9f9',
+          }}
+        >
           {chips.map((chip) => (
             <ChipComponent key={chip.id} chip={chip} onRemove={removeChip} />
           ))}
@@ -118,18 +140,44 @@ export const ChipsInputDemo: React.FC = () => {
           Clear All ({chips.length})
         </button>
         <span style={{ fontSize: '14px', color: '#666' }}>
-          Total chips: {chips.length} | Valid: {chips.filter(c => c.isValid).length}
+          Total chips: {chips.length} | Valid:{' '}
+          {chips.filter((c) => c.isValid).length}
         </span>
       </div>
 
-      <div style={{ marginTop: '30px', padding: '16px', backgroundColor: '#f0f8ff', borderRadius: '8px', border: '1px solid #b0d4f1' }}>
-        <h3 style={{ margin: '0 0 12px 0', color: '#2c3e50' }}>✨ React Aria Features Demo:</h3>
+      <div
+        style={{
+          marginTop: '30px',
+          padding: '16px',
+          backgroundColor: '#f0f8ff',
+          borderRadius: '8px',
+          border: '1px solid #b0d4f1',
+        }}
+      >
+        <h3 style={{ margin: '0 0 12px 0', color: '#2c3e50' }}>
+          ✨ React Aria Features Demo:
+        </h3>
         <ul style={{ margin: 0, paddingLeft: '20px', color: '#555' }}>
-          <li><strong>useTextField:</strong> Accessible input with proper ARIA attributes</li>
-          <li><strong>useLiveAnnouncer:</strong> Screen reader announcements for chip actions</li>
-          <li><strong>useButton:</strong> Accessible button with proper focus management</li>
-          <li><strong>Keyboard Navigation:</strong> Enter key creates chips, focus management</li>
-          <li><strong>Clean Architecture:</strong> Domain entities (Chip interface) in action</li>
+          <li>
+            <strong>useTextField:</strong> Accessible input with proper ARIA
+            attributes
+          </li>
+          <li>
+            <strong>useLiveAnnouncer:</strong> Screen reader announcements for
+            chip actions
+          </li>
+          <li>
+            <strong>useButton:</strong> Accessible button with proper focus
+            management
+          </li>
+          <li>
+            <strong>Keyboard Navigation:</strong> Enter key creates chips, focus
+            management
+          </li>
+          <li>
+            <strong>Clean Architecture:</strong> Domain entities (Chip
+            interface) in action
+          </li>
         </ul>
       </div>
     </div>
