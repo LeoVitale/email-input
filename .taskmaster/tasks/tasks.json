@@ -1,0 +1,239 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Project Setup and Architecture with React Aria",
+        "description": "Initialize the project with React 18+, TypeScript, and necessary development tools including React Aria packages. Establish the component architecture following clean architecture principles.",
+        "details": "1. Create a new project using `create-react-app` with TypeScript template: `npx create-react-app chips-input --template typescript`\n2. Set up folder structure following clean architecture:\n   - `/src/domain` - Core business logic and interfaces\n   - `/src/application` - Use cases and application logic\n   - `/src/infrastructure` - External services integration\n   - `/src/presentation` - UI components\n3. Install essential dependencies:\n   - React 18+ (already included)\n   - TypeScript (already included)\n   - CSS modules or styled-components (v6.0.0+) for styling\n   - Jest and React Testing Library for testing\n   - ESLint and Prettier for code quality\n   - React Aria packages:\n     - @react-aria/interactions\n     - @react-aria/focus\n     - @react-aria/utils\n     - @react-stately/collections\n     - @react-aria/live-announcer\n4. Configure TypeScript with strict mode enabled\n5. Set up initial component skeleton with proper typing\n6. Create basic documentation structure\n7. Implement CI pipeline with GitHub Actions or similar",
+        "testStrategy": "1. Verify project structure follows clean architecture principles\n2. Ensure all dependencies are correctly installed and configured\n3. Validate TypeScript configuration\n4. Run initial smoke tests to verify the development environment works correctly\n5. Verify ESLint and Prettier configurations work as expected\n6. Test that React Aria packages are properly imported and can be used",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 2,
+        "title": "Define Core Component Interfaces with React Aria Integration",
+        "description": "Create TypeScript interfaces for the ChipsInput component, including props, events, and state management structures with React Aria integration.",
+        "details": "1. Define the main ChipsInput component interface:\n```typescript\ninterface ChipsInputProps {\n  // Value management\n  value?: string[] | null;\n  defaultValue?: string[] | null;\n  onChange?: (chips: string[]) => void;\n  \n  // Chip creation settings\n  delimiters?: string[] | RegExp; // Default: [',', ';', 'Enter']\n  allowDuplicates?: boolean; // Default: false\n  maxChips?: number; // Default: unlimited\n  \n  // Validation\n  validate?: (value: string) => boolean | string;\n  validateOnBlur?: boolean;\n  \n  // Callbacks\n  onAdd?: (chip: string) => void;\n  onRemove?: (chip: string, index: number) => void;\n  onError?: (error: string, value: string) => void;\n  \n  // Accessibility (simplified with React Aria)\n  label?: string; // For useLabel hook\n  description?: string; // For aria-describedby\n  errorMessage?: string; // For error announcements\n  \n  // Styling\n  className?: string;\n  chipClassName?: string;\n  inputClassName?: string;\n  errorClassName?: string;\n  \n  // Customization\n  placeholder?: string;\n  disabled?: boolean;\n  readOnly?: boolean;\n  renderChip?: (chip: string, props: ChipProps) => React.ReactNode;\n  allowClear?: boolean;\n}\n```\n\n2. Define internal state interface:\n```typescript\ninterface ChipsInputState {\n  chips: string[];\n  inputValue: string;\n  focusedChipIndex: number | null;\n  errors: Record<number, string>;\n  touched: boolean;\n}\n```\n\n3. Define React Aria specific interfaces:\n```typescript\ninterface ChipsInputAria {\n  labelProps: ReturnType<typeof useLabel>;\n  inputProps: ReturnType<typeof useTextField>;\n  containerProps: ReturnType<typeof useFocusRing>;\n  keyboardProps: ReturnType<typeof useKeyboard>;\n  focusProps: ReturnType<typeof useFocus>;\n}\n```\n\n4. Create ref forwarding structure to allow form integration\n5. Define accessibility interface requirements leveraging React Aria hooks",
+        "testStrategy": "1. Use TypeScript compiler to verify interface definitions\n2. Create test cases with various prop combinations to ensure type safety\n3. Verify required and optional props are correctly defined\n4. Test edge cases like null values, empty arrays, etc.\n5. Ensure interfaces are exported correctly for external consumption\n6. Verify React Aria hook return types are properly integrated",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 3,
+        "title": "Implement Basic Input and Chip Creation with React Aria",
+        "description": "Develop the core functionality to convert text input into visual chips when users press Enter, comma, or semicolon, using React Aria hooks for accessibility.",
+        "details": "1. Create a controlled input component that tracks user typing using React Aria's useTextField\n2. Implement delimiter detection logic with React Aria's useKeyboard:\n```typescript\nconst { keyboardProps } = useKeyboard({\n  onKeyDown: (e) => {\n    // Handle Enter key\n    if (e.key === 'Enter') {\n      e.preventDefault();\n      addChip(inputValue);\n    }\n    \n    // Handle Backspace on empty input to remove last chip\n    if (e.key === 'Backspace' && inputValue === '' && chips.length > 0) {\n      removeChip(chips.length - 1);\n    }\n  }\n});\n\nconst handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {\n  const value = e.target.value;\n  \n  // Check for delimiters in the input\n  const lastChar = value.slice(-1);\n  if ([',', ';'].includes(lastChar)) {\n    addChip(value.slice(0, -1));\n    return;\n  }\n  \n  setInputValue(value);\n};\n\nconst addChip = (value: string) => {\n  const trimmedValue = value.trim();\n  if (!trimmedValue) return;\n  \n  // Check for duplicates if not allowed\n  if (!allowDuplicates && chips.includes(trimmedValue)) {\n    onError?.('Duplicate value not allowed', trimmedValue);\n    announce('Duplicate value not allowed', 'assertive');\n    return;\n  }\n  \n  // Check max chips limit\n  if (maxChips && chips.length >= maxChips) {\n    onError?.('Maximum number of items reached', trimmedValue);\n    announce('Maximum number of items reached', 'assertive');\n    return;\n  }\n  \n  setChips([...chips, trimmedValue]);\n  setInputValue('');\n  onChange?.([...chips, trimmedValue]);\n  onAdd?.(trimmedValue);\n  announce(`Added ${trimmedValue}`, 'polite');\n};\n```\n3. Use React Aria's useLiveAnnouncer for screen reader announcements\n4. Implement basic chip rendering with removal capability\n5. Add support for controlled and uncontrolled component modes\n6. Implement basic styling for chips and input field\n7. Use React Aria's useFocus for focus management between input and chips",
+        "testStrategy": "1. Test chip creation with various delimiters (Enter, comma, semicolon)\n2. Verify input clearing after chip creation\n3. Test duplicate prevention when allowDuplicates is false\n4. Verify max chips limit enforcement\n5. Test controlled vs uncontrolled component behavior\n6. Ensure proper event callbacks are triggered (onChange, onAdd)\n7. Test screen reader announcements using React Aria's useLiveAnnouncer",
+        "priority": "high",
+        "dependencies": [
+          2
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 4,
+        "title": "Implement Bulk Paste Support with React Aria",
+        "description": "Add functionality to automatically parse and convert pasted lists separated by comma, semicolon, tab, or newline into multiple chips, with accessible feedback via React Aria.",
+        "details": "1. Implement paste event handler with React Aria's useLiveAnnouncer for feedback:\n```typescript\nimport { useLiveAnnouncer } from '@react-aria/live-announcer';\n\n// Inside component\nconst { announce } = useLiveAnnouncer();\n\nconst handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {\n  e.preventDefault();\n  const pastedText = e.clipboardData.getData('text');\n  \n  // Define separators to split by\n  const separators = /[,;\\t\\n]+/;\n  \n  // Split pasted text by separators\n  const values = pastedText\n    .split(separators)\n    .map(value => value.trim())\n    .filter(value => value.length > 0);\n  \n  if (values.length > 0) {\n    announce(`Pasting ${values.length} items`, 'polite');\n  }\n  \n  // Process each value\n  values.forEach(value => {\n    // Add with delay to allow for visual feedback\n    addChip(value);\n  });\n  \n  // Announce completion\n  if (values.length > 0) {\n    announce(`Added ${values.length} items`, 'polite');\n  }\n};\n```\n\n2. Add configurable separator patterns via props\n3. Implement debouncing for large paste operations to prevent UI freezing\n4. Add visual feedback during bulk paste processing\n5. Handle validation for each pasted item\n6. Respect maximum chips limit during paste operations\n7. Implement error collection for invalid items in pasted content\n8. Use React Aria's useFocusWithin to maintain proper focus during paste operations",
+        "testStrategy": "1. Test pasting content with various separators (commas, semicolons, tabs, newlines)\n2. Test pasting mixed content with multiple separator types\n3. Verify handling of large paste operations (100+ items)\n4. Test paste behavior when approaching or exceeding maxChips limit\n5. Verify validation is applied to each pasted item\n6. Test error handling for invalid items in pasted content\n7. Ensure proper events are triggered for each added chip\n8. Verify screen reader announcements for paste operations",
+        "priority": "medium",
+        "dependencies": [
+          3
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 5,
+        "title": "Implement Visual Chip Management with React Aria",
+        "description": "Develop the visual representation of chips with proper styling, removal buttons, and visual states (hover, focus, error) using React Aria hooks for accessibility.",
+        "details": "1. Create a Chip component with React Aria hooks:\n```typescript\nimport { useButton } from '@react-aria/button';\nimport { useFocusRing } from '@react-aria/focus';\nimport { mergeProps } from '@react-aria/utils';\n\ninterface ChipProps {\n  value: string;\n  index: number;\n  onRemove: (index: number) => void;\n  isFocused: boolean;\n  hasError: boolean;\n  className?: string;\n  disabled?: boolean;\n}\n\nconst Chip: React.FC<ChipProps> = ({\n  value,\n  index,\n  onRemove,\n  isFocused,\n  hasError,\n  className,\n  disabled\n}) => {\n  const ref = React.useRef<HTMLDivElement>(null);\n  const { focusProps, isFocusVisible } = useFocusRing();\n  \n  // Use React Aria's useButton for the remove button\n  const { buttonProps } = useButton({\n    onPress: () => {\n      if (!disabled) {\n        onRemove(index);\n      }\n    },\n    'aria-label': `Remove ${value}`,\n    isDisabled: disabled\n  }, ref);\n  \n  return (\n    <div\n      className={`chip ${isFocused ? 'focused' : ''} ${isFocusVisible ? 'focus-visible' : ''} ${hasError ? 'error' : ''} ${disabled ? 'disabled' : ''} ${className || ''}`}\n      tabIndex={disabled ? -1 : 0}\n      role=\"option\"\n      aria-selected={isFocused}\n      data-index={index}\n      ref={ref}\n      {...focusProps}\n    >\n      <span className=\"chip-text\">{value}</span>\n      {!disabled && (\n        <button\n          type=\"button\"\n          className=\"chip-remove\"\n          {...buttonProps}\n        >\n          ×\n        </button>\n      )}\n    </div>\n  );\n};\n```\n\n2. Implement CSS for chip states (normal, hover, focus, error, disabled)\n3. Create container layout for chips with proper spacing and wrapping\n4. Add animation for chip creation and removal\n5. Implement custom chip rendering support via renderChip prop\n6. Use React Aria's useFocusRing for focus indicators\n7. Add support for custom styling via className props",
+        "testStrategy": "1. Test rendering of chips with various states (normal, focused, error, disabled)\n2. Verify chip removal button functionality\n3. Test custom chip rendering via renderChip prop\n4. Verify proper ARIA attributes are applied\n5. Test keyboard interaction with chips\n6. Verify CSS classes are applied correctly\n7. Test animations for chip creation and removal\n8. Ensure responsive behavior on different screen sizes\n9. Test React Aria focus ring behavior",
+        "priority": "high",
+        "dependencies": [
+          3
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 6,
+        "title": "Implement Keyboard Navigation with React Aria",
+        "description": "Add comprehensive keyboard navigation support using React Aria's focus management hooks for arrow keys, focus control, and keyboard shortcuts.",
+        "details": "1. Implement keyboard navigation logic with React Aria:\n```typescript\nimport { useKeyboard } from '@react-aria/interactions';\nimport { FocusScope, useFocusManager } from '@react-aria/focus';\n\n// Inside component\nconst focusManager = useFocusManager();\n\nconst { keyboardProps } = useKeyboard({\n  onKeyDown: (e) => {\n    // Only handle navigation keys if we have chips\n    if (chips.length === 0) return;\n    \n    switch (e.key) {\n      case 'ArrowLeft':\n        e.preventDefault();\n        focusManager.focusPrevious({ wrap: true });\n        break;\n        \n      case 'ArrowRight':\n        e.preventDefault();\n        focusManager.focusNext({ wrap: true });\n        break;\n        \n      case 'Delete':\n      case 'Backspace':\n        // If a chip is focused, remove it\n        if (focusedChipIndex !== null) {\n          e.preventDefault();\n          removeChip(focusedChipIndex);\n          // Focus next chip or input if was last chip\n          if (focusedChipIndex >= chips.length - 1) {\n            focusManager.focusFirst();\n          } else {\n            // Focus will be maintained by React Aria\n          }\n        }\n        break;\n        \n      case 'Escape':\n        // Clear focus and return to input\n        e.preventDefault();\n        focusManager.focusFirst();\n        break;\n    }\n  }\n});\n\n// Wrap component in FocusScope for better focus management\nreturn (\n  <FocusScope>\n    <div\n      className={`chips-input-container ${className || ''}`}\n      {...keyboardProps}\n      {...focusProps}\n    >\n      {/* Component content */}\n    </div>\n  </FocusScope>\n);\n```\n\n2. Use React Aria's useFocusManager for focus movement between chips\n3. Implement FocusScope for focus containment within the component\n4. Add visual indicators for focused elements using useFocusRing\n5. Implement keyboard shortcuts for common actions (e.g., Ctrl+A to select all)\n6. Ensure proper tab order through all interactive elements\n7. Use React Aria's announce function for screen reader announcements during navigation\n8. Implement focus trapping within the component when navigating",
+        "testStrategy": "1. Test arrow key navigation between chips and input\n2. Verify backspace/delete functionality for chip removal\n3. Test escape key behavior for clearing focus\n4. Verify tab navigation follows a logical sequence\n5. Test keyboard shortcuts for common actions\n6. Verify focus indicators meet WCAG guidelines\n7. Test screen reader announcements for navigation actions\n8. Ensure keyboard-only users can access all functionality\n9. Test React Aria's focus management behavior",
+        "priority": "high",
+        "dependencies": [
+          5
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 7,
+        "title": "Implement Input Validation and Error Handling with React Aria",
+        "description": "Add support for custom validation rules, error messages, and visual error states for invalid inputs, with accessible error announcements via React Aria.",
+        "details": "1. Implement validation logic with React Aria's useLiveAnnouncer:\n```typescript\nimport { useLiveAnnouncer } from '@react-aria/live-announcer';\n\n// Inside component\nconst { announce } = useLiveAnnouncer();\n\nconst validateChip = (value: string): { isValid: boolean; errorMessage?: string } => {\n  // Empty check\n  if (!value.trim()) {\n    return { isValid: false, errorMessage: 'Value cannot be empty' };\n  }\n  \n  // Custom validation function\n  if (validate) {\n    const validationResult = validate(value);\n    \n    // Boolean result\n    if (typeof validationResult === 'boolean') {\n      return { \n        isValid: validationResult, \n        errorMessage: validationResult ? undefined : 'Invalid value' \n      };\n    }\n    \n    // String error message result\n    if (typeof validationResult === 'string') {\n      return { \n        isValid: !validationResult, \n        errorMessage: validationResult || undefined \n      };\n    }\n  }\n  \n  return { isValid: true };\n};\n\nconst addChip = (value: string) => {\n  const trimmedValue = value.trim();\n  if (!trimmedValue) return;\n  \n  // Validate the chip\n  const { isValid, errorMessage } = validateChip(trimmedValue);\n  \n  if (!isValid) {\n    onError?.(errorMessage || 'Invalid value', trimmedValue);\n    announce(errorMessage || 'Invalid value', 'assertive');\n    \n    // Optionally, add as invalid chip with error state\n    if (addInvalidChips) {\n      const newChips = [...chips, trimmedValue];\n      setChips(newChips);\n      setErrors({ ...errors, [newChips.length - 1]: errorMessage || 'Invalid value' });\n      onChange?.(newChips);\n    }\n    return;\n  }\n  \n  // Continue with valid chip addition...\n};\n```\n\n2. Add support for common validation patterns (email, URL, etc.)\n3. Use React Aria's useTextField for input validation integration\n4. Add visual error states for invalid chips\n5. Implement debounced validation for performance\n6. Add support for async validation (e.g., API checks)\n7. Implement form validation integration\n8. Use React Aria's useOverlayTrigger for error tooltips",
+        "testStrategy": "1. Test validation with various validation rules\n2. Verify error messages are displayed correctly\n3. Test ARIA associations for error messages\n4. Verify visual error states for invalid chips\n5. Test debounced validation performance\n6. Test async validation behavior\n7. Verify form validation integration\n8. Test screen reader announcements for errors\n9. Ensure error states meet WCAG guidelines\n10. Test React Aria's error announcement behavior",
+        "priority": "high",
+        "dependencies": [
+          3,
+          5
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 8,
+        "title": "Implement Editing and Removal Operations with React Aria",
+        "description": "Develop functionality for removing chips via backspace, delete key, or click, as well as bulk clear operations and potential undo support, using React Aria for accessible interactions.",
+        "details": "1. Implement chip removal logic with React Aria announcements:\n```typescript\nimport { useLiveAnnouncer } from '@react-aria/live-announcer';\nimport { useButton } from '@react-aria/button';\n\n// Inside component\nconst { announce } = useLiveAnnouncer();\n\nconst removeChip = (index: number) => {\n  const removedChip = chips[index];\n  const newChips = [...chips];\n  newChips.splice(index, 1);\n  \n  // Update errors if needed\n  const newErrors = { ...errors };\n  delete newErrors[index];\n  \n  // Reindex errors for chips after the removed one\n  const reindexedErrors: Record<number, string> = {};\n  Object.entries(newErrors).forEach(([idx, error]) => {\n    const numIdx = parseInt(idx, 10);\n    if (numIdx > index) {\n      reindexedErrors[numIdx - 1] = error;\n    } else {\n      reindexedErrors[numIdx] = error;\n    }\n  });\n  \n  setChips(newChips);\n  setErrors(reindexedErrors);\n  onChange?.(newChips);\n  onRemove?.(removedChip, index);\n  announce(`Removed ${removedChip}`, 'polite');\n};\n\n// Clear all button with React Aria's useButton\nconst clearAllRef = useRef<HTMLButtonElement>(null);\nconst { buttonProps } = useButton({\n  onPress: () => {\n    const count = chips.length;\n    setChips([]);\n    setErrors({});\n    setFocusedChipIndex(null);\n    onChange?.([]);\n    announce(`Cleared all ${count} items`, 'polite');\n  },\n  'aria-label': 'Clear all items'\n}, clearAllRef);\n\nconst clearAll = () => {\n  // Now handled by useButton\n};\n```\n\n2. Implement backspace behavior to remove last chip when input is empty\n3. Add direct chip removal via 'x' button click using useButton\n4. Implement keyboard-based removal (Delete/Backspace when chip is focused)\n5. Add bulk clear functionality with confirmation using useDialog\n6. Implement simple undo functionality for accidental removals\n7. Add animations for smooth removal experience\n8. Use React Aria's useFocusManager for proper focus management after removal operations",
+        "testStrategy": "1. Test backspace behavior when input is empty\n2. Verify 'x' button removes the correct chip\n3. Test keyboard-based removal with Delete/Backspace\n4. Verify bulk clear functionality works correctly\n5. Test undo functionality for accidental removals\n6. Verify animations for removal operations\n7. Test focus management after removal operations\n8. Ensure proper event callbacks are triggered (onChange, onRemove)\n9. Test screen reader announcements for removal operations",
+        "priority": "medium",
+        "dependencies": [
+          3,
+          6
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 9,
+        "title": "Implement Form Integration with React Aria",
+        "description": "Add support for form integration including hidden input serialization, value export in multiple formats, and integration with form validation libraries, using React Aria for accessibility.",
+        "details": "1. Implement hidden input for form submission:\n```typescript\nimport { useField } from '@react-aria/label';\n\n// Inside component\nconst { fieldProps } = useField(props);\n\nconst renderHiddenInputs = () => {\n  if (!name) return null;\n  \n  return chips.map((chip, index) => (\n    <input\n      key={`${name}-${index}`}\n      type=\"hidden\"\n      name={`${name}${multiple ? '[]' : ''}`}\n      value={chip}\n    />\n  ));\n};\n```\n\n2. Add support for different value export formats:\n```typescript\nconst getValueAs = (format: 'array' | 'string' | 'json') => {\n  switch (format) {\n    case 'array':\n      return chips;\n    case 'string':\n      return chips.join(',');\n    case 'json':\n      return JSON.stringify(chips);\n    default:\n      return chips;\n  }\n};\n```\n\n3. Implement form validation library integration (React Hook Form, Formik)\n4. Add support for default values and reset functionality\n5. Implement ref forwarding for form access\n6. Add form submission handling\n7. Implement dirty state tracking\n8. Use React Aria's useFormValidation for form-level validation messages",
+        "testStrategy": "1. Test hidden input generation for form submission\n2. Verify different value export formats\n3. Test integration with React Hook Form\n4. Test integration with Formik\n5. Verify default values and reset functionality\n6. Test ref forwarding for form access\n7. Verify form submission handling\n8. Test dirty state tracking\n9. Ensure form-level validation messages are displayed correctly\n10. Test React Aria's form integration",
+        "priority": "medium",
+        "dependencies": [
+          3,
+          7
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 10,
+        "title": "Implement Accessibility Features with React Aria",
+        "description": "Leverage React Aria's comprehensive accessibility hooks to ensure the component is fully accessible with proper ARIA attributes, screen reader announcements, and keyboard navigation.",
+        "details": "1. Implement comprehensive accessibility with React Aria hooks:\n```typescript\nimport { useTextField } from '@react-aria/textfield';\nimport { useFocusRing } from '@react-aria/focus';\nimport { useLabel } from '@react-aria/label';\nimport { useLiveAnnouncer } from '@react-aria/live-announcer';\nimport { mergeProps } from '@react-aria/utils';\n\n// Inside component\nconst inputRef = useRef<HTMLInputElement>(null);\nconst { labelProps, fieldProps } = useLabel(props);\nconst { inputProps } = useTextField(\n  {\n    ...props,\n    inputElementType: 'input',\n    validationState: Object.keys(errors).length > 0 ? 'invalid' : undefined,\n  },\n  inputRef\n);\nconst { focusProps, isFocusVisible } = useFocusRing();\nconst { announce } = useLiveAnnouncer();\n\n// Merge props for proper accessibility\nconst mergedInputProps = mergeProps(inputProps, focusProps, fieldProps);\n\nreturn (\n  <div className={`chips-input-container ${className || ''}`}>\n    {label && <label {...labelProps}>{label}</label>}\n    <div\n      className={`chips-input-wrapper ${isFocusVisible ? 'focus-visible' : ''}`}\n      role=\"listbox\"\n    >\n      {chips.map((chip, index) => (\n        <Chip\n          key={`${chip}-${index}`}\n          value={chip}\n          index={index}\n          onRemove={removeChip}\n          isFocused={focusedChipIndex === index}\n          hasError={!!errors[index]}\n          className={chipClassName}\n          disabled={disabled}\n        />\n      ))}\n      \n      <input\n        ref={inputRef}\n        className={`chips-input ${inputClassName || ''}`}\n        {...mergedInputProps}\n        value={inputValue}\n        onChange={handleInput}\n        onPaste={handlePaste}\n        placeholder={chips.length === 0 ? placeholder : ''}\n        disabled={disabled || (maxChips && chips.length >= maxChips)}\n      />\n    </div>\n    \n    {/* Error messages with ARIA */}\n    {Object.entries(errors).map(([index, error]) => (\n      <div \n        key={`error-${index}`}\n        id={`error-${index}`}\n        className=\"chips-input-error\"\n        role=\"alert\"\n      >\n        {error}\n      </div>\n    ))}\n    \n    {renderHiddenInputs()}\n  </div>\n);\n```\n\n2. Use React Aria's useLiveAnnouncer for screen reader announcements\n3. Leverage React Aria's focus management for keyboard navigation\n4. Use React Aria's useTextField for proper input accessibility\n5. Implement proper error association with useField\n6. Use React Aria's useButton for interactive elements\n7. Leverage React Aria's color contrast utilities\n8. Use React Aria's FocusScope for focus containment",
+        "testStrategy": "1. Test with screen readers (NVDA, JAWS, VoiceOver)\n2. Verify ARIA attributes are correctly applied\n3. Test keyboard-only operation for all functionality\n4. Verify focus management follows WCAG guidelines\n5. Test error association with ARIA-describedby\n6. Verify high contrast mode support\n7. Test color contrast against WCAG requirements\n8. Verify live region announcements for dynamic changes\n9. Run automated accessibility tests (axe-core, etc.)\n10. Test React Aria's accessibility features",
+        "priority": "high",
+        "dependencies": [
+          3,
+          6,
+          7
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 11,
+        "title": "Implement Performance Optimizations with React Aria",
+        "description": "Optimize the component for performance with virtual scrolling, debounced validation, memoization, and lazy loading, while maintaining React Aria's accessibility benefits.",
+        "details": "1. Implement memoization for chip rendering with React Aria:\n```typescript\nimport { useButton } from '@react-aria/button';\nimport { useFocusRing } from '@react-aria/focus';\n\nconst MemoizedChip = React.memo(({ value, index, onRemove, isFocused, hasError, className, disabled }) => {\n  const ref = useRef<HTMLDivElement>(null);\n  const { focusProps, isFocusVisible } = useFocusRing();\n  const { buttonProps } = useButton({\n    onPress: () => {\n      if (!disabled) {\n        onRemove(index);\n      }\n    },\n    'aria-label': `Remove ${value}`,\n    isDisabled: disabled\n  }, ref);\n  \n  return (\n    <div\n      className={`chip ${isFocused ? 'focused' : ''} ${isFocusVisible ? 'focus-visible' : ''} ${hasError ? 'error' : ''} ${disabled ? 'disabled' : ''} ${className || ''}`}\n      tabIndex={disabled ? -1 : 0}\n      role=\"option\"\n      aria-selected={isFocused}\n      data-index={index}\n      ref={ref}\n      {...focusProps}\n    >\n      <span className=\"chip-text\">{value}</span>\n      {!disabled && (\n        <button\n          type=\"button\"\n          className=\"chip-remove\"\n          {...buttonProps}\n        >\n          ×\n        </button>\n      )}\n    </div>\n  );\n}, (prevProps, nextProps) => {\n  return (\n    prevProps.value === nextProps.value &&\n    prevProps.isFocused === nextProps.isFocused &&\n    prevProps.hasError === nextProps.hasError &&\n    prevProps.disabled === nextProps.disabled\n  );\n});\n```\n\n2. Add debounced validation for performance:\n```typescript\nimport { useDebounce } from '@react-aria/utils';\n\n// Inside component\nconst debouncedValidate = useDebounce((value: string) => {\n  const { isValid, errorMessage } = validateChip(value);\n  if (!isValid) {\n    onError?.(errorMessage || 'Invalid value', value);\n    announce(errorMessage || 'Invalid value', 'assertive');\n  }\n}, 300);\n```\n\n3. Implement virtual scrolling for large numbers of chips using react-window with React Aria:\n```typescript\nimport { FixedSizeList } from 'react-window';\nimport { useCollator } from '@react-aria/i18n';\n\n// Inside component\nconst collator = useCollator({ usage: 'search' });\n\n// Inside render function\n{chips.length > 50 ? (\n  <FixedSizeList\n    height={150}\n    width=\"100%\"\n    itemCount={chips.length}\n    itemSize={40}\n    className=\"chips-virtual-list\"\n    itemData={{ \n      chips, \n      onRemove: removeChip, \n      focusedChipIndex, \n      errors, \n      chipClassName, \n      disabled,\n      collator\n    }}\n  >\n    {({ index, style, data }) => (\n      <div style={style}>\n        <MemoizedChip\n          key={`${data.chips[index]}-${index}`}\n          value={data.chips[index]}\n          index={index}\n          onRemove={data.onRemove}\n          isFocused={data.focusedChipIndex === index}\n          hasError={!!data.errors[index]}\n          className={data.chipClassName}\n          disabled={data.disabled}\n        />\n      </div>\n    )}\n  </FixedSizeList>\n) : (\n  chips.map((chip, index) => (\n    <MemoizedChip\n      key={`${chip}-${index}`}\n      value={chip}\n      index={index}\n      onRemove={removeChip}\n      isFocused={focusedChipIndex === index}\n      hasError={!!errors[index]}\n      className={chipClassName}\n      disabled={disabled}\n    />\n  ))\n)}\n```\n\n4. Use React Aria's useAsyncList for lazy loading validation rules\n5. Add useCallback and useMemo for event handlers and derived state\n6. Optimize re-renders with React.memo and careful prop passing\n7. Implement batched state updates for bulk operations\n8. Use React Aria's SSR-friendly hooks for better performance",
+        "testStrategy": "1. Benchmark rendering performance with large datasets (100+ chips)\n2. Test virtual scrolling with various chip counts\n3. Verify debounced validation improves performance\n4. Test memoization effectiveness with React DevTools\n5. Measure and compare render times with and without optimizations\n6. Test performance on lower-end devices\n7. Verify lazy loading improves initial load time\n8. Benchmark bulk operations (paste, clear all)\n9. Test React Aria's performance impact",
+        "priority": "medium",
+        "dependencies": [
+          3,
+          5,
+          7
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 12,
+        "title": "Implement Mobile and Touch Support with React Aria",
+        "description": "Ensure the component works well on mobile devices with touch-friendly interactions and responsive design, leveraging React Aria's mobile accessibility features.",
+        "details": "1. Implement touch-friendly chip removal with React Aria:\n```typescript\nimport { usePress } from '@react-aria/interactions';\nimport { useLongPress } from '@react-aria/interactions';\n\n// Inside Chip component\nconst { pressProps } = usePress({\n  onPress: () => {\n    if (!disabled) {\n      onRemove(index);\n    }\n  }\n});\n\nconst { longPressProps } = useLongPress({\n  onLongPress: () => {\n    if (!disabled) {\n      // Handle long press (e.g., select chip)\n      onFocus?.(index);\n    }\n  },\n  threshold: 500 // ms\n});\n\n// Merge press and longPress props\nconst touchProps = mergeProps(pressProps, longPressProps);\n```\n\n2. Implement responsive design for various screen sizes:\n```css\n.chips-input-container {\n  width: 100%;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  min-height: 40px;\n  border: 1px solid #ccc;\n  border-radius: 4px;\n  padding: 4px;\n}\n\n/* Mobile-specific styles */\n@media (max-width: 768px) {\n  .chips-input-container {\n    padding: 8px; /* Larger touch targets */\n  }\n  \n  .chip {\n    height: 36px; /* Larger for touch */\n    margin: 4px;\n  }\n  \n  .chip-remove {\n    width: 24px; /* Larger touch target */\n    height: 24px;\n  }\n  \n  .chips-input {\n    height: 36px; /* Taller input for mobile */\n    font-size: 16px; /* Prevent zoom on iOS */\n  }\n}\n```\n\n3. Use React Aria's useHover and usePress for mobile interactions\n4. Implement touch gestures for chip management using React Aria's useGesture\n5. Ensure proper viewport meta tags for responsive design\n6. Use React Aria's I18n utilities for mobile-friendly localization\n7. Optimize for various mobile browsers (iOS Safari, Chrome for Android)\n8. Use React Aria's useOverlayPosition for mobile-friendly error messages",
+        "testStrategy": "1. Test on various mobile devices (iOS, Android)\n2. Verify touch interactions work correctly\n3. Test responsive design at different viewport sizes\n4. Verify mobile keyboard behavior\n5. Test swipe gestures for chip management\n6. Verify haptic feedback on supported devices\n7. Test performance on mobile devices\n8. Ensure accessibility features work on mobile screen readers\n9. Test React Aria's mobile-specific features",
+        "priority": "medium",
+        "dependencies": [
+          3,
+          5,
+          6
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 13,
+        "title": "Implement Browser Compatibility with React Aria",
+        "description": "Ensure the component works correctly across all modern browsers (Chrome, Firefox, Safari, Edge) leveraging React Aria's cross-browser compatibility.",
+        "details": "1. Leverage React Aria's built-in browser compatibility:\n```typescript\nimport { useIsSSR } from '@react-aria/ssr';\nimport { useLayoutEffect } from '@react-aria/utils';\n\n// Inside component\nconst isSSR = useIsSSR();\n\n// Use React Aria's useLayoutEffect which safely handles SSR\nuseLayoutEffect(() => {\n  // Browser-specific initialization\n  if (!isSSR) {\n    // Safe to access browser APIs here\n  }\n}, [isSSR]);\n```\n\n2. Use React Aria's CSS-in-JS solution for cross-browser support:\n```typescript\nimport { useStyleProps } from '@react-aria/utils';\n\n// Inside component\nconst { styleProps } = useStyleProps(props);\n\n// Apply to container\n<div {...styleProps} className=\"chips-input-container\">\n  {/* Component content */}\n</div>\n```\n\n3. Leverage React Aria's built-in feature detection\n4. Use React Aria's SSR support for universal rendering\n5. Implement graceful degradation for unsupported features\n6. Use React Aria's I18n utilities for cross-browser text handling\n7. Leverage React Aria's event normalization for cross-browser events\n8. Document browser compatibility requirements",
+        "testStrategy": "1. Test in all target browsers (Chrome, Firefox, Safari, Edge - last 2 versions)\n2. Verify in older browser versions with appropriate polyfills\n3. Test in different operating systems (Windows, macOS, Linux)\n4. Verify CSS rendering consistency across browsers\n5. Test keyboard navigation in all browsers\n6. Verify accessibility features work in all browsers\n7. Test performance across different browsers\n8. Ensure graceful degradation for unsupported features\n9. Test React Aria's cross-browser compatibility",
+        "priority": "medium",
+        "dependencies": [
+          3,
+          5,
+          6,
+          10,
+          12
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 14,
+        "title": "Create Comprehensive Test Suite with React Aria Testing",
+        "description": "Develop a comprehensive test suite with unit tests, integration tests, and end-to-end tests to ensure component reliability, including React Aria-specific tests.",
+        "details": "1. Set up testing framework with Jest, React Testing Library, and React Aria testing utilities:\n```typescript\nimport { render, screen, fireEvent, waitFor } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { installPointerEvent } from '@react-aria/test-utils';\nimport ChipsInput from './ChipsInput';\n\n// Install pointer event polyfill for consistent testing\nbeforeAll(() => {\n  installPointerEvent();\n});\n\ndescribe('ChipsInput', () => {\n  test('renders empty input correctly', () => {\n    render(<ChipsInput placeholder=\"Add items\" />);\n    expect(screen.getByPlaceholderText('Add items')).toBeInTheDocument();\n  });\n  \n  test('creates chip on Enter key press', async () => {\n    render(<ChipsInput />);\n    const input = screen.getByRole('textbox');\n    \n    userEvent.type(input, 'test chip{enter}');\n    \n    expect(screen.getByText('test chip')).toBeInTheDocument();\n    expect(input).toHaveValue('');\n  });\n  \n  test('creates chip on comma input', async () => {\n    render(<ChipsInput />);\n    const input = screen.getByRole('textbox');\n    \n    userEvent.type(input, 'test chip,');\n    \n    expect(screen.getByText('test chip')).toBeInTheDocument();\n    expect(input).toHaveValue('');\n  });\n  \n  test('removes chip when delete button is clicked', async () => {\n    render(<ChipsInput defaultValue={['test chip']} />);\n    \n    const chip = screen.getByText('test chip');\n    expect(chip).toBeInTheDocument();\n    \n    const removeButton = screen.getByLabelText('Remove test chip');\n    userEvent.click(removeButton);\n    \n    await waitFor(() => {\n      expect(screen.queryByText('test chip')).not.toBeInTheDocument();\n    });\n  });\n  \n  // React Aria specific tests\n  test('supports keyboard navigation with React Aria', async () => {\n    render(<ChipsInput defaultValue={['apple', 'banana', 'cherry']} />);\n    \n    const input = screen.getByRole('textbox');\n    input.focus();\n    \n    // Press left arrow to navigate to chips\n    userEvent.keyboard('{ArrowLeft}');\n    \n    // Verify focus moved to last chip\n    expect(document.activeElement).toHaveTextContent('cherry');\n    \n    // Test more keyboard navigation...\n  });\n});\n```\n\n2. Implement unit tests for all component functions\n3. Add integration tests for component interactions\n4. Implement accessibility testing with jest-axe and React Aria test utils\n5. Add visual regression testing with Storybook and Chromatic\n6. Implement performance testing with Lighthouse CI\n7. Add browser compatibility testing with BrowserStack or similar\n8. Create test coverage reporting and enforce minimum coverage\n9. Add specific tests for React Aria hooks and behaviors",
+        "testStrategy": "1. Aim for >90% test coverage\n2. Test all user interactions (typing, key presses, clicks)\n3. Test all component props and configurations\n4. Verify accessibility with automated and manual tests\n5. Test error states and validation\n6. Verify form integration\n7. Test performance with large datasets\n8. Ensure cross-browser compatibility\n9. Test React Aria-specific behaviors\n10. Test screen reader announcements",
+        "priority": "high",
+        "dependencies": [
+          1,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 15,
+        "title": "Create Documentation and Demo Application with React Aria",
+        "description": "Develop comprehensive documentation with usage examples, API reference, and a demo application showcasing all features, highlighting React Aria integration.",
+        "details": "1. Create README.md with installation and basic usage:\n```markdown\n# ChipsInput Component with React Aria\n\nA React component for handling multi-value inputs with comprehensive keyboard navigation, validation, and form integration. Built with React Aria for maximum accessibility.\n\n## Installation\n\n```bash\nnpm install @yourorg/chips-input\n# or\nyarn add @yourorg/chips-input\n```\n\n## Basic Usage\n\n```jsx\nimport { ChipsInput } from '@yourorg/chips-input';\n\nfunction MyForm() {\n  const handleChange = (chips) => {\n    console.log('Chips changed:', chips);\n  };\n  \n  return (\n    <ChipsInput\n      label=\"Enter email addresses\"\n      placeholder=\"Enter values...\"\n      onChange={handleChange}\n      validate={(value) => {\n        if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$/.test(value)) {\n          return 'Please enter a valid email';\n        }\n        return true;\n      }}\n    />\n  );\n}\n```\n\n## Accessibility Features\n\nThis component uses React Aria to provide comprehensive accessibility features:\n\n- Full keyboard navigation\n- Screen reader announcements\n- ARIA attributes\n- Focus management\n- High contrast support\n```\n\n2. Create API documentation with all props and examples\n3. Implement Storybook for interactive examples:\n```typescript\nimport { Meta, StoryObj } from '@storybook/react';\nimport { ChipsInput } from './ChipsInput';\n\nconst meta: Meta<typeof ChipsInput> = {\n  title: 'Components/ChipsInput',\n  component: ChipsInput,\n  parameters: {\n    layout: 'centered',\n    a11y: {\n      config: {\n        // Accessibility testing config\n      }\n    }\n  },\n  tags: ['autodocs'],\n};\n\nexport default meta;\ntype Story = StoryObj<typeof ChipsInput>;\n\nexport const Basic: Story = {\n  args: {\n    label: 'Tags',\n    placeholder: 'Enter values...',\n  },\n};\n\nexport const WithDefaultValues: Story = {\n  args: {\n    label: 'Fruits',\n    placeholder: 'Enter more values...',\n    defaultValue: ['apple', 'banana', 'cherry'],\n  },\n};\n\nexport const WithValidation: Story = {\n  args: {\n    label: 'Email Addresses',\n    placeholder: 'Enter email addresses...',\n    validate: (value) => {\n      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$/.test(value)) {\n        return 'Please enter a valid email';\n      }\n      return true;\n    },\n  },\n};\n```\n\n4. Create a demo application showcasing all features\n5. Add usage examples for common scenarios\n6. Document accessibility features and best practices with React Aria\n7. Create TypeScript documentation with exported types\n8. Add performance benchmarks and optimization tips\n9. Document React Aria integration and benefits",
+        "testStrategy": "1. Verify documentation accuracy with code examples\n2. Test Storybook examples in various browsers\n3. Verify demo application works correctly\n4. Test documentation links and navigation\n5. Ensure TypeScript types are correctly documented\n6. Verify accessibility documentation is accurate\n7. Test code snippets for correctness\n8. Ensure performance benchmarks are reproducible\n9. Test React Aria-specific documentation",
+        "priority": "medium",
+        "dependencies": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "status": "pending",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2025-09-16T04:36:21.495Z",
+      "updated": "2025-09-16T04:36:21.495Z",
+      "description": "Tasks for master context"
+    }
+  }
+}
