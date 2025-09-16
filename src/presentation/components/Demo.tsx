@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { useTextField } from '@react-aria/textfield';
 import { useButton } from '@react-aria/button';
-import { useLiveAnnouncer } from '@react-aria/live-announcer';
+import { announce } from '@react-aria/live-announcer';
 import type { Chip } from '../../domain/entities/Chip';
 
 export const ChipsInputDemo: React.FC = () => {
   const [chips, setChips] = useState<Chip[]>([]);
   const [inputValue, setInputValue] = useState('');
-  const { announce } = useLiveAnnouncer();
 
   const {
     labelProps,
