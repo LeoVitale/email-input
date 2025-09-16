@@ -1,0 +1,17 @@
+node_modules
+build
+dist
+.next
+.nuxt
+.vuepress/dist
+.serverless
+.DS_Store
+*.log
+.git
+.hg
+.svn
+*.tgz
+*.tar.gz
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
